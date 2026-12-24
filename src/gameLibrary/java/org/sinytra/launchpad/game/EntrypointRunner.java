@@ -10,11 +10,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.progress.ProgressMeter;
 import net.neoforged.fml.loading.progress.StartupNotificationManager;
-import net.neoforged.neoforge.registries.GameData;
+import org.sinytra.launchpad.game.mixin.registries.RegistryManagerAccessor;
 import org.sinytra.launchpad.impl.LaunchpadImpl;
 import org.slf4j.Logger;
 
@@ -23,7 +24,7 @@ public class EntrypointRunner {
 
     public static void invokeEntrypoints() {
         LOGGER.debug("Unfreezing data");
-        GameData.unfreezeData();
+        RegistryManagerAccessor.invokeUnfreezeRegistries(BuiltInRegistries.REGISTRY);
 
         ProgressMeter progress = StartupNotificationManager.prependProgressBar("[Launchpad] Loading mods", 0);
 
@@ -47,7 +48,8 @@ public class EntrypointRunner {
 
         RegistryHelper.postSetup();
 
-        GameData.freezeData();
+        RegistryManagerAccessor.invokeFreezeRegistries(BuiltInRegistries.REGISTRY);
+        RegistryManagerAccessor.invokeSnapshotSyncedRegistries();
 
         progress.complete();
     }

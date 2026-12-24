@@ -8,8 +8,6 @@ package org.sinytra.launchpad.game;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -24,7 +22,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import net.neoforged.neoforge.common.tooltip.ItemTooltipHandler;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
@@ -38,11 +36,11 @@ public class RegistryHelper {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void postSetup() {
-        // Post DataPackRegistryEvent.NewRegistry
+        // Post NewDatapackRegistryEvent
         try {
             postDataPackRegistryEvent();
         } catch (Exception e) {
-            LOGGER.error("Error posting DataPackRegistryEvent.NewRegistry event", e);
+            LOGGER.error("Error posting NewDatapackRegistryEvent event", e);
         }
 
         // Post RegisterEvent for COMMAND_ARGUMENT_TYPE
@@ -77,10 +75,13 @@ public class RegistryHelper {
     private static void postDataPackRegistryEvent() throws Exception {
         ModContainer container = ModList.get().getModContainerById("fabric_registry_sync_v0").orElse(null);
         if (container != null) {
-            DataPackRegistryEvent.NewRegistry event = new DataPackRegistryEvent.NewRegistry();
+            Constructor<NewDatapackRegistryEvent> ctr = NewDatapackRegistryEvent.class.getDeclaredConstructor();
+            ctr.setAccessible(true);
+
+            NewDatapackRegistryEvent event = ctr.newInstance();
             container.getEventBus().post(event);
 
-            Method method = DataPackRegistryEvent.NewRegistry.class.getDeclaredMethod("process");
+            Method method = NewDatapackRegistryEvent.class.getDeclaredMethod("process");
             method.setAccessible(true);
             method.invoke(event);
         }
@@ -89,10 +90,10 @@ public class RegistryHelper {
     private static void postRegisterCommandsEvent() throws Exception {
         ModContainer container = ModList.get().getModContainerById("fabric_command_api_v2").orElse(null);
         if (container != null) {
-            Constructor<?> ctr = ObfuscationReflectionHelper.findConstructor(RegisterEvent.class, ResourceKey.class, Registry.class);
+            Constructor<?> ctr = ObfuscationReflectionHelper.findConstructor(RegisterEvent.class, Registry.class);
             ctr.setAccessible(true);
 
-            RegisterEvent event = (RegisterEvent) ctr.newInstance(Registries.COMMAND_ARGUMENT_TYPE, BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
+            RegisterEvent event = (RegisterEvent) ctr.newInstance(BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
             container.getEventBus().post(event);
         }
     }

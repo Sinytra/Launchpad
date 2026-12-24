@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerModLoader.class)
 public class ServerModLoaderMixin {
-    @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/server/loading/ServerModLoader;begin(Ljava/lang/Runnable;Z)V", shift = Shift.AFTER))
+    @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/server/loading/ServerModLoader;beginServer(Ljava/lang/Runnable;Z)V", shift = Shift.AFTER))
     private static void initFabricMods(CallbackInfo ci) {
         EntrypointRunner.invokeEntrypoints();
     }
