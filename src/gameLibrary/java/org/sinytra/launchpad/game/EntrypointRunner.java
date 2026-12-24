@@ -25,6 +25,9 @@ public class EntrypointRunner {
     public static void invokeEntrypoints() {
         LOGGER.debug("Unfreezing data");
         RegistryManagerAccessor.invokeUnfreezeRegistries(BuiltInRegistries.REGISTRY);
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            ClientRegistryHelper.unfreezeRegistries();
+        }
 
         ProgressMeter progress = StartupNotificationManager.prependProgressBar("[Launchpad] Loading mods", 0);
 
@@ -48,6 +51,9 @@ public class EntrypointRunner {
 
         RegistryHelper.postSetup();
 
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            ClientRegistryHelper.freezeRegistries();
+        }
         RegistryManagerAccessor.invokeFreezeRegistries(BuiltInRegistries.REGISTRY);
         RegistryManagerAccessor.invokeSnapshotSyncedRegistries();
 

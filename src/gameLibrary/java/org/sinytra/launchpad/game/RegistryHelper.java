@@ -6,8 +6,6 @@
 package org.sinytra.launchpad.game;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -23,7 +21,6 @@ import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import net.neoforged.neoforge.common.tooltip.ItemTooltipHandler;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 import java.lang.reflect.Constructor;
@@ -41,13 +38,6 @@ public class RegistryHelper {
             postDataPackRegistryEvent();
         } catch (Exception e) {
             LOGGER.error("Error posting NewDatapackRegistryEvent event", e);
-        }
-
-        // Post RegisterEvent for COMMAND_ARGUMENT_TYPE
-        try {
-            postRegisterCommandsEvent();
-        } catch (Exception e) {
-            LOGGER.error("Error posting RegisterEvent event for COMMAND_ARGUMENT_TYPE", e);
         }
 
         // Post EntityAttributeModificationEvent
@@ -84,17 +74,6 @@ public class RegistryHelper {
             Method method = NewDatapackRegistryEvent.class.getDeclaredMethod("process");
             method.setAccessible(true);
             method.invoke(event);
-        }
-    }
-
-    private static void postRegisterCommandsEvent() throws Exception {
-        ModContainer container = ModList.get().getModContainerById("fabric_command_api_v2").orElse(null);
-        if (container != null) {
-            Constructor<?> ctr = ObfuscationReflectionHelper.findConstructor(RegisterEvent.class, Registry.class);
-            ctr.setAccessible(true);
-
-            RegisterEvent event = (RegisterEvent) ctr.newInstance(BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
-            container.getEventBus().post(event);
         }
     }
 
