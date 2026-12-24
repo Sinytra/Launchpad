@@ -21,6 +21,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
 
+      # Remove after both 26.4 dependencies are published.
+      - name: Build the 26.4 loader and API
+        run: |
+          build() {
+            git clone --quiet --no-checkout "https://github.com/Peaks2000/$1.git" "$RUNNER_TEMP/$1"
+            (cd "$RUNNER_TEMP/$1" && git checkout -B 26.4.x "$2" && ./gradlew publishToMavenLocal --stacktrace)
+          }
+          build ForgifiedFabricLoader cb4a365ab0c2568631432a862604438c13496eea
+          build ForgifiedFabricAPI 06195996303104109db6a2128defaf18d7960be7
+
       - name: Build with Gradle
         id: gradle-build
         run: ./gradlew clean build publishToMavenLocal --stacktrace
