@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class ClassTweakerTest {
     @Test
     void testClassAccessTransformer(MinecraftServer server) throws Exception {
-        Class<?> cls = Class.forName("net.minecraft.util.Crypt$ByteArrayToKeyFunction");
+        Class<?> cls = Class.forName("net.minecraft.util.SortedArraySet$ArrayIterator");
         Assertions.assertTrue(cls.accessFlags().contains(AccessFlag.PUBLIC), "Expected class to be public");
     }
 

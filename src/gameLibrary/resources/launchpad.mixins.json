@@ -6,8 +6,9 @@
   "mixins": [
     "launch.DatagenModLoaderMixin",
     "registries.BlockCallbacksMixin",
-    "registries.ByteBufCodecsMixin",
+    "registries.FluidCallbacksMixin",
     "registries.ItemTooltipHandlerMixin",
+    "registries.RegistryManagerAccessor",
     "registries.RegistryManagerMixin"
   ],
   "client": [

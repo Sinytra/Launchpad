@@ -20,7 +20,7 @@ A small tool for developing NeoForge mods using Fabric conventions.
   - [Metadata](#metadata) 
   - [Entrypoints](#entrypoints)
   - [Registration](#registration)
-  - [Fluid Types](#fluid-types)
+  - [Fluids](#fluids)
   - [Enum extensions](#enum-extensions)
   - [Fabric loader](#fabric-loader)
   - [Caveats](#caveats)
@@ -201,15 +201,11 @@ the registries are frozen and NeoForge's builtin registry callbacks haven't been
 Launchpad resolves these issues and ensures the registries are ready to receive registration calls when a mod's
 entrypoints run.
 
-### Fluid Types
+### Fluids
 
-On NeoForge, every registered Fluid is required to provide a FluidType (NeoForge's equivalent of
-`FluidVariantAttributeHandler`). The Forgified Fabric API's transfer module bridges existing handlers to FluidTypes by
-default.
-
-For fluids that do not register a handler and don't provide a FluidType, Launchpad registers the default Fabric
-attribute handler to explicitly enable compatibility and satisfy requirements set by NeoForge. This should not
-have any impact on your fluid's behavior.
+Minecraft 26.4 configures fluids through `Fluid.Properties`. Register fluids from your Fabric entrypoint as usual.
+NeoForge supplies extended properties during construction. Forgified Fabric API bridges Fabric fluid behavior
+and transfer attributes to NeoForge.
 
 ### Enum extensions
 

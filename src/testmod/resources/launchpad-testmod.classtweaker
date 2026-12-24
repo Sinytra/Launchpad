@@ -1,7 +1,7 @@
 classTweaker  v1  official
 
 # Make class public
-accessible	class	net/minecraft/util/Crypt$ByteArrayToKeyFunction
+accessible	class	net/minecraft/util/SortedArraySet$ArrayIterator
 # Make method public
 accessible	method	net/minecraft/util/Util	makeExecutor	(Ljava/lang/String;)Lnet/minecraft/TracingExecutor;
 # Make field public-f
