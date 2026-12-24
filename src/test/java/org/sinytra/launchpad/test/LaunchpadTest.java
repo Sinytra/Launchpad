@@ -99,8 +99,9 @@ public class LaunchpadTest {
     }
 
     @Test
-    void testFluidTypePolyfill() {
-        assertNotNull(CommonMain.HONEY.getFluidType());
+    void testFabricFluidRegistration() {
+        assertSame(CommonMain.HONEY, BuiltInRegistries.FLUID.getValue(CommonMain.HONEY_KEY));
+        assertNotNull(CommonMain.HONEY.getExtendedProperties());
     }
 
     @Test

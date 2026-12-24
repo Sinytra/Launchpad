@@ -5,20 +5,18 @@
 
 package org.sinytra.launchpad.testmod;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -57,7 +55,7 @@ public class CommonMain implements ModInitializer {
     public static final ResourceKey<Registry<Vegetable>> VEGETABLES = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(MODID, "vegetable"));
     public static final ResourceKey<Vegetable> TOMATO = ResourceKey.create(VEGETABLES, Identifier.fromNamespaceAndPath(MODID, "tomato"));
     
-    public static final ResourceKey<ArgumentTypeInfo<?, ?>> EXAMPLE_ARGUMENT_TYPE = ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath(MODID, "example"));
+    public static final ResourceKey<SerializableArgument.Type<?>> EXAMPLE_ARGUMENT_TYPE = ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath(MODID, "example"));
 
     public static boolean isInitialized() {
         return initialized;
@@ -91,11 +89,21 @@ public class CommonMain implements ModInitializer {
         DynamicRegistries.register(VEGETABLES, Vegetable.CODEC);
 
         // Add Command Argument Type
-        ArgumentTypeRegistry.registerArgumentType(
-            EXAMPLE_ARGUMENT_TYPE.identifier(),
-            StringArgumentType.class,
-            SingletonArgumentInfo.contextFree(StringArgumentType::word)
-        );
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, EXAMPLE_ARGUMENT_TYPE, ExampleArgument.TYPE);
+    }
+
+    private record ExampleArgument() implements SerializableArgument.ContextFree<String> {
+        private static final SerializableArgument.Type<ExampleArgument> TYPE = SerializableArgument.singletonType(new ExampleArgument());
+
+        @Override
+        public String parse(StringReader reader) {
+            return reader.readUnquotedString();
+        }
+
+        @Override
+        public SerializableArgument.Type<ExampleArgument> type() {
+            return TYPE;
+        }
     }
 
     private void initTooltipProviders() {
